@@ -3,11 +3,11 @@
 
 ```mermaid
 flowchart LR
-    subgraph Raw Source
+    subgraph raw[Raw Source]
         CSV[5 Raw CSV Files<br/>Customers, Orders, Products, Payments, Items]
-    End
+    end
 
-    subgraph Bronze Layer
+    subgraph bronze[Bronze Layer]
         B1[(bronze_customers)]
         B2[(bronze_orders)]
         B3[(bronze_products)]
@@ -15,7 +15,7 @@ flowchart LR
         B5[(bronze_items)]
     end
 
-    subgraph Silver Layer
+    subgraph silver[Silver Layer]
         S1[(silver_customers)]
         S2[(silver_orders)]
         S3[(silver_products)]
@@ -24,14 +24,14 @@ flowchart LR
         S5[(silver_items)]
     end
 
-    subgraph Gold Layer
+    subgraph gold[Gold Layer]
         G1[(gold_customer_360)]
         G2[(gold_product_ranks)]
         G3[(gold_monthly_revenue)]
         G4[(gold_churn_risk)]
     end
 
-    CSV -->|Databricks Ingestion| Bronze Layer
+    CSV -->|Databricks Ingestion| B1 & B2 & B3 & B4 & B5
     
     B1 -->|Deduplicate & Clean| S1
     B2 -->|Timestamp Parsing & Delivery Days| S2
