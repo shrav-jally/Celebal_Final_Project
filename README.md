@@ -46,7 +46,7 @@ flowchart LR
     S1 & S2 -->|Recency Logic >90 Days| G4
 ```
 
-### 🏗️ Data Pipeline Architecture
+### 🏗️ Data Pipeline Architecture 
 
 | Layer | Architecture Phase | Transformations & Business Logic | Primary Target Outputs |
 | :--- | :--- | :--- | :--- |
@@ -55,6 +55,21 @@ flowchart LR
 | **Silver** | **Cleansing & SCD2** | • Schema casting & timestamp parsing<br>• Deduplication & missing value imputation<br>• **SCD Type 2** historical product catalog tracking | `silver_*`<br>`silver_products_scd2` |
 | **Gold** | **Analytics Marts** | • **Customer 360:** Unified behavior & segmentation logic<br>• **Product Ranks:** Window functions (`DENSE_RANK`) by category<br>• **Revenue Engine:** MoM trend aggregations<br>• **Churn Prediction:** Recency logic (>90 days inactivity) | `gold_customer_360`<br>`gold_product_ranks`<br>`gold_monthly_revenue`<br>`gold_churn_risk` |
 | **BI** | **Visualizations** | Interactive Databricks charts & executive KPI dashboards. | `Databricks Visualizations` |
+
+### Requirements Traceability Matrix
+
+### 📋 Requirements Traceability Matrix
+
+| Requirement Phase | Business Objective | Technical Implementation & Logic | Target Artifact / Table |
+| :--- | :--- | :--- | :--- |
+| **Bronze Layer Ingestion** | Centralize fragmented CSV data with audit history. | Ingested raw files into Delta Lake format with `ingestion_timestamp` and `data_source` metadata. | `default.bronze_*` |
+| **Silver Data Cleaning** | Clean noisy data and calculate operational metrics. | Standardized ISO timestamps, computed `delivery_days` using `DATEDIFF`, imputed NULL values, and removed duplicates. | `default.silver_*` |
+| **SCD Type 2 Tracking** | Track historical price and catalog changes over time. | Executed Delta Lake `MERGE INTO` statement with `is_current` flags and effective date tracking. | `default.silver_products_scd2` |
+| **Customer 360 View** | Create a unified customer spending profile. | Joined customer, order, and payment entities; applied `CASE` logic for VIP/Regular/Low spender segmentation. | `default.gold_customer_360` |
+| **Product Ranking** | Identify top-performing merchandise per category. | Used Spark SQL Window functions (`DENSE_RANK() OVER (PARTITION BY category ORDER BY revenue DESC)`). | `default.gold_product_ranks` |
+| **Monthly Revenue Engine** | Monitor sales trends over time. | Aggregated MoM total revenue for fulfilled (`delivered`) orders. | `default.gold_monthly_revenue` |
+| **Customer Churn Engine** | Identify inactive customers at risk of churn. | Built recency calculation engine using relative dataset max timestamps flagging inactive accounts (>90 days). | `default.gold_churn_risk` |
+| **Visual Analytics** | Deliver executive-ready insights. | Configured line chart for revenue trends and bar chart for customer churn risk distribution. | `Databricks Visualizations` |
 
 
 ## 📌 Executive Summary
