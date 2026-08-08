@@ -46,6 +46,21 @@ flowchart LR
     S1 & S2 -->|Recency Logic >90 Days| G4
 ```
 
+[Raw CSV Data]
+      │ (Ingest & Metadata Tag)
+      ▼
+[BRONZE LAYER]  ──► Append-only raw Delta tables (bronze_*)
+      │
+      │ (Schema Enforcement, Clean Nulls, Deduplicate, SCD Type 2)
+      ▼
+[SILVER LAYER]  ──► Cleansed relational Delta tables (silver_*)
+      │
+      │ (Joins, Window Functions, Business Logic, Recency Logic)
+      ▼
+[GOLD LAYER]    ──► Business Data Marts (gold_customer_360, gold_churn_risk, etc.)
+      │
+      ▼
+[BI & Dashboards] (Databricks Visualizations / Power BI)
 
 ## 📌 Executive Summary
 RetailMart faced data fragmentation challenges across raw e-commerce CSV files. This project constructs an enterprise-grade **Medallion Architecture** on **Databricks using PySpark & Delta Lake** to centralize ingestion, maintain historical dimension tracking (SCD Type 2), and power business insights around revenue, churn risk, and catalog ranking.
